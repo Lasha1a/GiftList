@@ -1,0 +1,17 @@
+global using System.Reflection;
+global using GiftList.Domain.Common.Models.Auth;
+global using GiftList.Domain.Entities.ContextDb.ActivityLogs;
+global using GiftList.Domain.Entities.ContextDb.AuditLogs;
+global using GiftList.Domain.Entities.ContextDb.Categories;
+global using GiftList.Domain.Entities.ContextDb.GiftItems;
+global using GiftList.Domain.Entities.ContextDb.GiftLists;
+global using GiftList.Domain.Entities.ContextDb.Groups;
+global using GiftList.Domain.Entities.ContextDb.Guests;
+global using GiftList.Domain.Entities.ContextDb.Products;
+global using GiftList.Domain.Entities.ContextDb.PromoCodes;
+global using GiftList.Domain.Entities.ContextDb.Reservations;
+global using GiftList.Domain.Entities.ContextDb.StaffUsers;
+global using GiftList.Domain.Entities.ContextDb.Users;
+global using GiftList.Domain.Entities.ContextDb.Vendors;
+global using Microsoft.EntityFrameworkCore;
+global using GiftListEntity = GiftList.Domain.Entities.ContextDb.GiftLists.GiftList;

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\GiftList.Application\GiftList.Application.csproj" />
+      <ProjectReference Include="..\GiftList.Domain\GiftList.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.AspNetCore.Authorization" Version="11.0.0-preview.6.26359.118" />
+      <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.11" />
+      <PackageReference Include="StackExchange.Redis" Version="3.1.0" />
+      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.22.0" />
+    </ItemGroup>
+
+</Project>

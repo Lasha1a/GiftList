@@ -1,0 +1,34 @@
+## .NET build output
+bin/
+obj/
+out/
+/packages/
+
+## Rider / JetBrains
+.idea/
+*.iml
+riderModule.iml
+_ReSharper.Caches/
+*.DotSettings.user
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## Secrets — do NOT commit
+appsettings.Development.json
+appsettings.*.Local.json
+*.pfx
+*.key
+
+## Logs
+logs/
+*.log
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Docker local override
+docker-compose.override.yml

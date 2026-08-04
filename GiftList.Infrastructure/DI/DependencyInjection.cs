@@ -8,6 +8,7 @@ using GiftList.Infrastructure.Services.Auth;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using StackExchange.Redis;
 
 namespace GiftList.Infrastructure.DI;
 
@@ -18,7 +19,7 @@ public static class DependencyInjection
         services.AddOptions(configuration);
         services.AddSingletonServices();
         services.AddScopedServices();
-        // services.AddRedisConnection(configuration);
+        services.AddRedisConnection(configuration);
         // services.AddAsymmetricAuthentication(configuration);
         // services.AddExternalAuth();
         // services.AddAuthorization();
@@ -34,8 +35,8 @@ public static class DependencyInjection
         // services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
         // var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
         // services.AddSingleton(emailOptions);
-        // var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
-        // services.AddSingleton(redisOptions);
+        var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
+        services.AddSingleton(redisOptions);
     }
 
     private static void AddSingletonServices(this IServiceCollection services)
@@ -50,5 +51,25 @@ public static class DependencyInjection
         services.AddScoped<IRedisManager, RedisManager>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();
+    }
+    
+    private static void AddRedisConnection(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<IConnectionMultiplexer>(sp =>
+        {
+            var redisOptions = sp.GetRequiredService<RedisOptions>();
+            var configOptions = new ConfigurationOptions
+            {
+                EndPoints = { redisOptions.ConnectionString },
+                Password = redisOptions.Password,
+                AbortOnConnectFail = true,
+                ConnectTimeout = 2000,
+                SyncTimeout = 2000,
+                ConnectRetry = 1,
+                ReconnectRetryPolicy = new ExponentialRetry(1000),
+                KeepAlive = 60
+            };
+            return ConnectionMultiplexer.Connect(configOptions);
+        });
     }
 }

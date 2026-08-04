@@ -1,4 +1,5 @@
 using GiftList.Api.DI;
+using GiftList.Application.Common.Abstractions.Seeders;
 using GiftList.Application.DI;
 using GiftList.Infrastructure.DI;
 using GiftList.Persistence.DataBases.Context;
@@ -64,6 +65,22 @@ try
     else
     {
         app.Logger.LogInformation("Skipping database migrations (ApplyMigrationsOnStartup is false).");
+    }
+    
+    using (var scope = app.Services.CreateScope())
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        try
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<IStaffSeedService>();
+            await seeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while seeding staff.");
+            if (!app.Environment.IsProduction())
+                throw;
+        }
     }
 
     app.MapGet("/health", () => "OK");

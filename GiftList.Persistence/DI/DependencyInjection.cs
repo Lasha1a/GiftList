@@ -1,6 +1,8 @@
 using GiftList.Application.Common.Abstractions.Repositories;
+using GiftList.Application.Common.Abstractions.Seeders;
 using GiftList.Persistence.DataBases.Context;
 using GiftList.Persistence.Repositories;
+using GiftList.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        
+        services.AddScoped<IStaffSeedService, StaffSeedService>();
         
         return services;
     }

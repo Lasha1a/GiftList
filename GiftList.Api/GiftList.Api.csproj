@@ -20,10 +20,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Controllers\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\GiftList.Application\GiftList.Application.csproj" />
       <ProjectReference Include="..\GiftList.Domain\GiftList.Domain.csproj" />
       <ProjectReference Include="..\GiftList.Infrastructure\GiftList.Infrastructure.csproj" />

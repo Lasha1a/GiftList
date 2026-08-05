@@ -1,10 +1,14 @@
 using GiftList.Application.Common.Abstractions.Services.Auth;
+using GiftList.Application.Common.Abstractions.Services.OTP;
+using GiftList.Application.Common.Abstractions.Services.Sms;
 using GiftList.Application.Common.Abstractions.Users;
 using GiftList.Application.Common.Managers;
 using GiftList.Domain.Common.Options;
 using GiftList.Infrastructure.Contexts;
 using GiftList.Infrastructure.Managers;
 using GiftList.Infrastructure.Services.Auth;
+using GiftList.Infrastructure.Services.OTP;
+using GiftList.Infrastructure.Services.Sms;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -49,6 +53,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IUserContext, UserContext>();
         services.AddScoped<IRedisManager, RedisManager>();
+        services.AddScoped<IOtpService, OtpService>();
+        services.AddScoped<ISmsSender, LoggingSmsSender>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();
     }

@@ -2,6 +2,7 @@ using FluentValidation;
 using GiftList.Application.Common.Abstractions.Mediators;
 using GiftList.Application.Common.Abstractions.Repositories;
 using GiftList.Application.Common.Abstractions.Services.Auth;
+using GiftList.Application.Common.Abstractions.Services.OTP;
 using GiftList.Application.Common.Abstractions.Users;
 using GiftList.Domain.Common.Models;
 using GiftList.Domain.Entities.ContextDb.Users;
@@ -37,6 +38,7 @@ public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUse
 public sealed class RegisterUserCommandHandler(
     IUnitOfWork unitOfWork,
     IPasswordService passwordService,
+    IOtpService otpService,
     IUserContext userContext)
     : IRequestHandler<RegisterUserCommand, Unit>
 {
@@ -44,7 +46,7 @@ public sealed class RegisterUserCommandHandler(
         RegisterUserCommand command,
         CancellationToken cancellationToken)
     {
-        var emailTaken = await unitOfWork.Repository<Domain.Entities.ContextDb.Users.User>()
+        var emailTaken = await unitOfWork.Repository<User>()
             .GetQueryable()
             .AnyAsync(u => u.Email == command.Email, cancellationToken);
 
@@ -66,9 +68,10 @@ public sealed class RegisterUserCommandHandler(
 
         user.SetCreationTracking(userContext.IpAddress ?? "self-register", userContext.IpAddress);
 
-        await unitOfWork.Repository<User>()
-            .AddAsync(user, cancellationToken);
+        await unitOfWork.Repository<User>().AddAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await otpService.SendAsync(command.Phone, cancellationToken);
 
         return Result.Success(Unit.Value);
     }

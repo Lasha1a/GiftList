@@ -44,9 +44,12 @@ public sealed class LoginUserCommandHandler(
         if (!passwordService.VerifyPassword(command.Password, user.PasswordHash, Convert.FromHexString(saltHex)))
             return Result.Failure<LoginUserResponse>("Invalid email or password.", "Unauthorized");
 
-        // NOTE: verification gates go here later —
-        // if (!user.IsMobileConfirmed) return Forbidden(...);
-        // if (!user.IsEmailConfirmed) return Forbidden(...);
+        if (!user.IsMobileConfirmed)
+            return Result.Failure<LoginUserResponse>("Please verify your phone number before logging in.", "Forbidden");
+
+// email gate — uncomment when email verification is built:
+// if (!user.IsEmailConfirmed)
+//     return Result.Failure<LoginUserResponse>("Please verify your email before logging in.", "Forbidden");
 
         var accessToken = jwtTokenService.GenerateToken(
             user.Id, user.Email, user.Role.ToString(), IdentityType.User);

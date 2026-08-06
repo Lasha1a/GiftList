@@ -15,12 +15,4 @@ public sealed class UserAuthController(IMediator mediator) : BaseController(medi
     [HttpPost("login")]
     public async Task<IResult> Login([FromBody] LoginUserCommand command, CancellationToken ct)
         => await SendAsync(command, ct);
-    
-    [HttpPost("verify-phone")]
-    public async Task<IResult> VerifyPhone([FromBody] VerifyPhoneCommand command, CancellationToken ct)
-        => await SendAsync(command, ct);
-
-    [HttpPost("resend-otp")]
-    public async Task<IResult> ResendOtp([FromBody] ResendOtpCommand command, CancellationToken ct)
-        => await SendAsync(command, ct);
 }

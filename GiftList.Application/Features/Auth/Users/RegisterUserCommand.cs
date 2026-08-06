@@ -16,9 +16,7 @@ public sealed record RegisterUserCommand(
     string LastName,
     string Email,
     string Phone,
-    DateOnly DateOfBirth,
-    string Password,
-    string ConfirmPassword) : IRequest<Unit>;
+    string Password) : IRequest<Unit>;
 
 public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {
@@ -28,17 +26,13 @@ public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUse
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(50);
         RuleFor(x => x.Email).NotEmpty().EmailAddress();
         RuleFor(x => x.Phone).NotEmpty().MaximumLength(30);
-        RuleFor(x => x.DateOfBirth).NotEmpty();
         RuleFor(x => x.Password).NotEmpty().MinimumLength(8);
-        RuleFor(x => x.ConfirmPassword)
-            .Equal(x => x.Password).WithMessage("Passwords do not match.");
     }
 }
 
 public sealed class RegisterUserCommandHandler(
     IUnitOfWork unitOfWork,
     IPasswordService passwordService,
-    IOtpService otpService,
     IUserContext userContext)
     : IRequestHandler<RegisterUserCommand, Unit>
 {
@@ -61,7 +55,7 @@ public sealed class RegisterUserCommandHandler(
             email: command.Email,
             username: command.Email,
             mobileNumber: command.Phone,
-            dateOfBirth: command.DateOfBirth,
+            dateOfBirth: null,
             passwordHash: passwordHash,
             passwordSalt: Convert.ToHexString(salt),
             role: UserRole.Registered);
@@ -71,7 +65,7 @@ public sealed class RegisterUserCommandHandler(
         await unitOfWork.Repository<User>().AddAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        await otpService.SendAsync(command.Phone, cancellationToken);
+        // TODO: send email verification link (when email verification is built)
 
         return Result.Success(Unit.Value);
     }

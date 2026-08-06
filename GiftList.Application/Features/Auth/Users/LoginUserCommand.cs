@@ -6,6 +6,7 @@ using GiftList.Application.Common.Abstractions.Users.Enums;
 using GiftList.Application.Common.Managers;
 using GiftList.Application.Features.Auth.Enums;
 using GiftList.Domain.Common.Models;
+using GiftList.Domain.Entities.ContextDb.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace GiftList.Application.Features.Auth.Users;
@@ -33,23 +34,19 @@ public sealed class LoginUserCommandHandler(
         LoginUserCommand command,
         CancellationToken cancellationToken)
     {
-        var user = await unitOfWork.Repository<Domain.Entities.ContextDb.Users.User>()
+        var user = await unitOfWork.Repository<User>()
             .GetQueryable()
             .FirstOrDefaultAsync(u => u.Email == command.Email, cancellationToken);
 
         if (user is null)
             return Result.Failure<LoginUserResponse>("Invalid email or password.", "Unauthorized");
 
-        string saltHex = user.PasswordSalt;
-        if (!passwordService.VerifyPassword(command.Password, user.PasswordHash, Convert.FromHexString(saltHex)))
+        if (!passwordService.VerifyPassword(command.Password, user.PasswordHash, Convert.FromHexString(user.PasswordSalt)))
             return Result.Failure<LoginUserResponse>("Invalid email or password.", "Unauthorized");
 
-        if (!user.IsMobileConfirmed)
-            return Result.Failure<LoginUserResponse>("Please verify your phone number before logging in.", "Forbidden");
-
-// email gate — uncomment when email verification is built:
-// if (!user.IsEmailConfirmed)
-//     return Result.Failure<LoginUserResponse>("Please verify your email before logging in.", "Forbidden");
+        // email-verification gate — uncomment when email verification is built:
+        // if (!user.IsEmailConfirmed)
+        //     return Result.Failure<LoginUserResponse>("Please verify your email before logging in.", "Forbidden");
 
         var accessToken = jwtTokenService.GenerateToken(
             user.Id, user.Email, user.Role.ToString(), IdentityType.User);
@@ -60,8 +57,7 @@ public sealed class LoginUserCommandHandler(
             user.Id, refreshToken.Token, "user", refreshToken.ValidTill, cancellationToken);
 
         user.RecordLogin();
-        await unitOfWork.Repository<Domain.Entities.ContextDb.Users.User>()
-            .UpdateAsync(user, cancellationToken);
+        await unitOfWork.Repository<User>().UpdateAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Result.Success(new LoginUserResponse(

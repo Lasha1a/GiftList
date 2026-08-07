@@ -15,4 +15,12 @@ public sealed class UserAuthController(IMediator mediator) : BaseController(medi
     [HttpPost("login")]
     public async Task<IResult> Login([FromBody] LoginUserCommand command, CancellationToken ct)
         => await SendAsync(command, ct);
+    
+    [HttpGet("external/init")]
+    public async Task<IResult> InitExternal([FromQuery] InitExternalAuthCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
+
+    [HttpGet("external/callback")]
+    public async Task<IResult> ExternalCallback([FromQuery] ExternalAuthCallbackCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
 }

@@ -24,8 +24,9 @@ public static class DependencyInjection
         services.AddSingletonServices();
         services.AddScopedServices();
         services.AddRedisConnection(configuration);
+        services.AddDataProtection();
+        services.AddHttpClient("Google");
         // services.AddAsymmetricAuthentication(configuration);
-        // services.AddExternalAuth();
         // services.AddAuthorization();
         return services;
     }
@@ -35,7 +36,7 @@ public static class DependencyInjection
          var jwtOptions = configuration.GetSection(nameof(JwtOptions)).Get<JwtOptions>()!;
          services.AddSingleton(jwtOptions);
         // services.Configure<EncryptionOptions>(configuration.GetSection(nameof(EncryptionOptions)));
-        // services.Configure<ExternalAuthOptions>(configuration.GetSection(nameof(ExternalAuthOptions)));
+         services.Configure<ExternalAuthOptions>(configuration.GetSection(nameof(ExternalAuthOptions)));
         // services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
         // var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
         // services.AddSingleton(emailOptions);
@@ -55,6 +56,8 @@ public static class DependencyInjection
         services.AddScoped<IRedisManager, RedisManager>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<ISmsSender, LoggingSmsSender>();
+        services.AddScoped<IExternalAuthStateProtector, ExternalAuthStateProtector>();
+        services.AddScoped<IGoogleAuthService, GoogleAuthService>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();
     }

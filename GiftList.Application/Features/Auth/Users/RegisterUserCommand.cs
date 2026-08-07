@@ -25,7 +25,10 @@ public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUse
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(50);
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(50);
         RuleFor(x => x.Email).NotEmpty().EmailAddress();
-        RuleFor(x => x.Phone).NotEmpty().MaximumLength(30);
+        RuleFor(x => x.Phone)
+            .NotEmpty()
+            .Matches(@"^\+995\d{9}$")
+            .WithMessage("Phone must be a valid Georgian number, e.g. +995555123456.");
         RuleFor(x => x.Password).NotEmpty().MinimumLength(8);
     }
 }

@@ -1,0 +1,26 @@
+using GiftList.Api.Controllers.Base;
+using GiftList.Application.Common.Abstractions.Mediators;
+using GiftList.Application.Features.Auth.Vendors;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GiftList.Api.Controllers;
+
+[Route("api/vendor/auth")]
+public sealed class VendorAuthController(IMediator mediator) : BaseController(mediator)
+{
+    [HttpPost("register")]
+    public async Task<IResult> Register([FromBody] RegisterVendorCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
+
+    [HttpGet("verify-email")]
+    public async Task<IResult> VerifyEmail([FromQuery] VerifyVendorEmailCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
+
+    [HttpPost("login")]
+    public async Task<IResult> Login([FromBody] LoginVendorCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
+    
+    [HttpPost("vendors/{vendorId}/approve")]
+    public async Task<IResult> ApproveVendor(Guid vendorId, CancellationToken ct)
+        => await SendAsync(new ApproveVendorCommand(vendorId), ct);
+}

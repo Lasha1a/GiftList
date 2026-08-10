@@ -13,6 +13,12 @@ public static class DependencyInjection
         services.AddOpenApi();
         services.AddPermissionAuthorization();
         services.Configure<ProductionUrl>(configuration.GetSection(nameof(ProductionUrl)));
+        
+        services.AddControllers()
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.Converters.Add(
+                    new System.Text.Json.Serialization.JsonStringEnumConverter()));
+        
         return services;
     }
 

@@ -40,10 +40,10 @@ public static class DependencyInjection
         // services.Configure<EncryptionOptions>(configuration.GetSection(nameof(EncryptionOptions)));
          services.Configure<ExternalAuthOptions>(configuration.GetSection(nameof(ExternalAuthOptions)));
         // services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
-        // var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
-        // services.AddSingleton(emailOptions);
-        var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
-        services.AddSingleton(redisOptions);
+         var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
+         services.AddSingleton(emailOptions);
+         var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
+         services.AddSingleton(redisOptions);
     }
 
     private static void AddSingletonServices(this IServiceCollection services)
@@ -60,7 +60,8 @@ public static class DependencyInjection
         services.AddScoped<ISmsSender, LoggingSmsSender>();
         services.AddScoped<IExternalAuthStateProtector, ExternalAuthStateProtector>();
         services.AddScoped<IGoogleAuthService, GoogleAuthService>();
-        services.AddScoped<IEmailService, LoggingEmailSender>();
+        services.AddScoped<IEmailService, SmtpEmailService>();
+        //services.AddScoped<IEmailService, LoggingEmailSender>();
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();

@@ -9,15 +9,15 @@ public static class DependencyInjection
     {
         services.AddHttpContextAccessor();
         services.ConfigureCors();
-        services.AddControllers();
-        services.AddOpenApi();
-        services.AddPermissionAuthorization();
-        services.Configure<ProductionUrl>(configuration.GetSection(nameof(ProductionUrl)));
         
         services.AddControllers()
             .AddJsonOptions(options =>
                 options.JsonSerializerOptions.Converters.Add(
                     new System.Text.Json.Serialization.JsonStringEnumConverter()));
+        
+        services.AddOpenApi();
+        services.AddPermissionAuthorization();
+        services.Configure<ProductionUrl>(configuration.GetSection(nameof(ProductionUrl)));
         
         return services;
     }

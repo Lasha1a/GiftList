@@ -4,6 +4,7 @@ using GiftList.Application.DI;
 using GiftList.Infrastructure.DI;
 using GiftList.Persistence.DataBases.Context;
 using GiftList.Persistence.DI;
+using GiftList.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -81,6 +82,12 @@ try
             if (!app.Environment.IsProduction())
                 throw;
         }
+    }
+    
+    using (var scope = app.Services.CreateScope())
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<CategorySeedService>();
+        await seeder.SeedAsync();
     }
 
     app.MapGet("/health", () => "OK");

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.Email;
 using GiftList.Application.Common.Abstractions.Services.OTP;
@@ -11,9 +12,11 @@ using GiftList.Infrastructure.Services.Auth;
 using GiftList.Infrastructure.Services.Email;
 using GiftList.Infrastructure.Services.OTP;
 using GiftList.Infrastructure.Services.Sms;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 
 namespace GiftList.Infrastructure.DI;
@@ -28,8 +31,8 @@ public static class DependencyInjection
         services.AddRedisConnection(configuration);
         services.AddDataProtection();
         services.AddHttpClient("Google");
-        // services.AddAsymmetricAuthentication(configuration);
-        // services.AddAuthorization();
+        services.AddAsymmetricAuthentication(configuration);
+        services.AddAuthorization();
         return services;
     }
 
@@ -85,5 +88,34 @@ public static class DependencyInjection
             };
             return ConnectionMultiplexer.Connect(configOptions);
         });
+    }
+    
+    private static void AddAsymmetricAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        var jwtOptions = configuration.GetSection(nameof(JwtOptions)).Get<JwtOptions>()!;
+        byte[] publicKeyBytes = Convert.FromBase64String(jwtOptions.PublicKey);
+        RSA rsaPublicKey = RSA.Create();
+        rsaPublicKey.ImportSubjectPublicKeyInfo(publicKeyBytes, out _);
+        var issuerSigningKey = new RsaSecurityKey(rsaPublicKey);
+
+        services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtOptions.Issuer,
+                    ValidAudience = jwtOptions.Audience,
+                    IssuerSigningKey = issuerSigningKey,
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
     }
 }

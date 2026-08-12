@@ -1,0 +1,9 @@
+global using Microsoft.EntityFrameworkCore;
+global using FluentValidation;
+global using GiftList.Application.Common.Abstractions.Mediators;
+global using GiftList.Application.Common.Abstractions.Repositories;
+global using GiftList.Application.Common.Abstractions.Users;
+global using GiftList.Application.Common.Abstractions.Users.Enums;
+global using GiftList.Domain.Common.Models;
+global using GiftList.Domain.Entities.ContextDb.Categories;
+global using GiftList.Domain.Entities.ContextDb.Products;

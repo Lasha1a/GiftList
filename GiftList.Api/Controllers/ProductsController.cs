@@ -36,4 +36,10 @@ public sealed class ProductsController(IMediator mediator) : BaseController(medi
     public async Task<IResult> Browse([FromQuery] BrowseProductsQuery query, CancellationToken ct)
         => await SendAsync(query, ct);
     
+    [HttpPut("{productId:guid}/categories")]
+    public async Task<IResult> SetCategories(Guid productId, [FromBody] SetProductCategoriesBody body, CancellationToken ct)
+        => await SendAsync(new SetProductCategoriesCommand(productId, body.CategoryIds), ct);
+    
+    public sealed record SetProductCategoriesBody(List<Guid> CategoryIds);
+    
 }

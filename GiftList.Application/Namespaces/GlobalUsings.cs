@@ -9,3 +9,5 @@ global using GiftList.Domain.Entities.ContextDb.Categories;
 global using GiftList.Domain.Entities.ContextDb.Products;
 global using GiftListEntity = GiftList.Domain.Entities.ContextDb.GiftLists.GiftList;
 global using GiftList.Domain.Entities.ContextDb.GiftLists.Enums;
+global using GiftList.Domain.Entities.ContextDb.GiftItems;
+global using GiftList.Domain.Entities.ContextDb.GiftItems.Enums;

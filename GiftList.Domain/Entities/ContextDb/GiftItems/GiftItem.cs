@@ -22,7 +22,7 @@ public class GiftItem : AuditableEntity
     public GiftItem() { }
 
     public GiftItem(
-        Guid wishlistId,
+        Guid giftListId,
         Guid? productId,
         string name,
         string? imageUrl,
@@ -32,7 +32,7 @@ public class GiftItem : AuditableEntity
         int quantity,
         bool isMostWanted)
     {
-        GiftListId = wishlistId;
+        GiftListId = giftListId;
         ProductId = productId;
         Name = name;
         ImageUrl = imageUrl;

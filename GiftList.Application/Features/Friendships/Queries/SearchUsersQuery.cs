@@ -25,13 +25,28 @@ public sealed class SearchUsersQueryHandler(
         if (userContext.Type != IdentityType.User)
             return Result.Failure<GridResponse<UserSearchResponse>>("Only registered users can search.", "Forbidden");
 
+        if (string.IsNullOrWhiteSpace(query.Search) || query.Search.Trim().Length < 2)
+        {
+            return Result.Success(new GridResponse<UserSearchResponse>
+            {
+                Items = [],
+                TotalCount = 0,
+                PageIndex = query.PageIndex,
+                PageSize = query.PageSize,
+                TotalPages = 0
+            });
+        }
+
+        var search = query.Search.Trim();
+        var searchLower = search.ToLower();
+
         var usersQuery = unitOfWork.Repository<User>()
             .GetQueryable()
             .Where(u => u.Id != userContext.Id)
-            .Where(u => string.IsNullOrEmpty(query.Search)
-                || u.FirstName.Contains(query.Search)
-                || u.LastName.Contains(query.Search)
-                || (u.Email != null && u.Email.Contains(query.Search)));
+            .Where(u =>
+                u.FirstName.ToLower().StartsWith(searchLower)
+                || u.LastName.ToLower().StartsWith(searchLower)
+                || u.Email == search);
 
         var totalCount = await usersQuery.CountAsync(cancellationToken);
         var totalPages = (int)Math.Ceiling(totalCount / (double)query.PageSize);

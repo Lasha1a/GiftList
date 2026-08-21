@@ -1,4 +1,5 @@
 using GiftList.Domain.Entities.ContextDb.Friendships;
+using GiftList.Domain.Entities.ContextDb.Notifications;
 
 namespace GiftList.Persistence.DataBases.Context;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
@@ -28,6 +29,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     
     //friends
     public DbSet<Friendship> Friendships => Set<Friendship>();
+    
+    //notifications
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

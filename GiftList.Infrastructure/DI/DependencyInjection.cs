@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.Email;
+using GiftList.Application.Common.Abstractions.Services.Notifications;
 using GiftList.Application.Common.Abstractions.Services.OTP;
 using GiftList.Application.Common.Abstractions.Services.Sms;
 using GiftList.Application.Common.Abstractions.Users;
@@ -10,6 +11,7 @@ using GiftList.Infrastructure.Contexts;
 using GiftList.Infrastructure.Managers;
 using GiftList.Infrastructure.Services.Auth;
 using GiftList.Infrastructure.Services.Email;
+using GiftList.Infrastructure.Services.Notifications;
 using GiftList.Infrastructure.Services.OTP;
 using GiftList.Infrastructure.Services.Sms;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -66,6 +68,7 @@ public static class DependencyInjection
         services.AddScoped<IEmailService, SmtpEmailService>();
         //services.AddScoped<IEmailService, LoggingEmailSender>();
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
+        services.AddScoped<INotificationService, NotificationService>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();
     }

@@ -11,3 +11,5 @@ global using GiftListEntity = GiftList.Domain.Entities.ContextDb.GiftLists.GiftL
 global using GiftList.Domain.Entities.ContextDb.GiftLists.Enums;
 global using GiftList.Domain.Entities.ContextDb.GiftItems;
 global using GiftList.Domain.Entities.ContextDb.GiftItems.Enums;
+global using GiftList.Domain.Entities.ContextDb.Groups;
+global using GiftList.Domain.Entities.ContextDb.Groups.Enums;

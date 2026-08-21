@@ -20,6 +20,7 @@
 
     <ItemGroup>
       <Folder Include="Features\Friendships\Dtos\" />
+      <Folder Include="Features\Groups\Dtos\" />
     </ItemGroup>
 
 </Project>

@@ -6,6 +6,7 @@ namespace GiftList.Domain.Entities.ContextDb.GiftLists;
 public class GiftList : AuditableEntity
 {
     public Guid OwnerId { get; private set; }          // the User who owns this list
+    public Guid? GroupId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public EventType EventType { get; private set; }
     public ListType ListType { get; private set; }
@@ -60,6 +61,18 @@ public class GiftList : AuditableEntity
     public void Reactivate(string modifiedBy, string? ipAddress)
     {
         Status = GiftListStatus.Active;
+        SetModificationTracking(modifiedBy, ipAddress);
+    }
+    
+    public void ShareToGroup(Guid groupId, string modifiedBy, string? ipAddress)
+    {
+        GroupId = groupId;
+        SetModificationTracking(modifiedBy, ipAddress);
+    }
+
+    public void RemoveFromGroup(string modifiedBy, string? ipAddress)
+    {
+        GroupId = null;
         SetModificationTracking(modifiedBy, ipAddress);
     }
 }

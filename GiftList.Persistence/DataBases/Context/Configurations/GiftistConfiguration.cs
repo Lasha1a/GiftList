@@ -11,6 +11,7 @@ public class GiftlistConfiguration : AuditableEntityTypeConfiguration<GiftListEn
         builder.ToTable("GiftList");
 
         builder.Property(w => w.OwnerId).IsRequired();
+        builder.Property(w => w.GroupId);
         builder.Property(w => w.Title).IsRequired().HasMaxLength(200);
         builder.Property(w => w.EventType).HasConversion<string>().HasMaxLength(30);
         builder.Property(w => w.ListType).HasConversion<string>().HasMaxLength(20);
@@ -18,5 +19,6 @@ public class GiftlistConfiguration : AuditableEntityTypeConfiguration<GiftListEn
         builder.Property(w => w.EventDate);
 
         builder.HasIndex(w => w.OwnerId);
+        builder.HasIndex(w => w.GroupId);
     }
 }

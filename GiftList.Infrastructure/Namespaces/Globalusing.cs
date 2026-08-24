@@ -1,0 +1,10 @@
+global using GiftListEntity = GiftList.Domain.Entities.ContextDb.GiftLists.GiftList;
+global using GiftList.Domain.Entities.ContextDb.GiftLists.Enums;
+global using GiftList.Domain.Entities.ContextDb.Friendships;
+global using GiftList.Domain.Entities.ContextDb.Friendships.Enums;
+global using GiftList.Domain.Entities.ContextDb.Groups;
+global using GiftList.Domain.Entities.ContextDb.Users;
+global using GiftList.Domain.Entities.ContextDb.Notifications;
+global using GiftList.Domain.Entities.ContextDb.Notifications.Enums;
+global using GiftList.Application.Common.Abstractions.Services.Notifications;
+global using GiftList.Application.Common.Abstractions.Repositories;

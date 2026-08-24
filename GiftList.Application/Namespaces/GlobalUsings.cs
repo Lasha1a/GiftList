@@ -13,3 +13,6 @@ global using GiftList.Domain.Entities.ContextDb.GiftItems;
 global using GiftList.Domain.Entities.ContextDb.GiftItems.Enums;
 global using GiftList.Domain.Entities.ContextDb.Groups;
 global using GiftList.Domain.Entities.ContextDb.Groups.Enums;
+global using GiftList.Domain.Entities.ContextDb.Notifications;
+global using GiftList.Domain.Entities.ContextDb.Notifications.Enums;
+global using GiftList.Application.Common.Abstractions.Services.Notifications;

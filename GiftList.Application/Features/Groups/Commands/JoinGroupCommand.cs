@@ -1,3 +1,5 @@
+using GiftList.Domain.Entities.ContextDb.Users;
+
 namespace GiftList.Application.Features.Groups.Commands;
 
 public sealed record JoinGroupCommand(string JoinCode, GroupMemberRole Role) : IRequest<Guid>;
@@ -13,7 +15,8 @@ public sealed class JoinGroupCommandValidator : AbstractValidator<JoinGroupComma
 
 public sealed class JoinGroupCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<JoinGroupCommand, Guid>
 {
     public async ValueTask<Result<Guid>> Handle(
@@ -44,6 +47,22 @@ public sealed class JoinGroupCommandHandler(
 
         await unitOfWork.Repository<GroupMember>().AddAsync(member, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        var joiner = await unitOfWork.Repository<User>()
+            .GetQueryable()
+            .FirstOrDefaultAsync(u => u.Id == userContext.Id, cancellationToken);
+
+        if (group.OwnerId != userContext.Id)
+        {
+            await notificationService.NotifyAsync(
+                group.OwnerId,
+                NotificationType.GroupJoined,
+                "Someone joined your group",
+                $"{joiner?.FirstName} {joiner?.LastName} joined \"{group.Name}\".",
+                group.Id,
+                alsoEmail: false,
+                cancellationToken);
+        }
 
         return Result.Success(group.Id);
     }

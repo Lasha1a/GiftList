@@ -16,7 +16,8 @@ public sealed class SendFriendRequestCommandValidator : AbstractValidator<SendFr
 
 public sealed class SendFriendRequestCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<SendFriendRequestCommand, Guid>
 {
     public async ValueTask<Result<Guid>> Handle(
@@ -59,6 +60,19 @@ public sealed class SendFriendRequestCommandHandler(
 
         await unitOfWork.Repository<Friendship>().AddAsync(friendship, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        var requester = await unitOfWork.Repository<User>()
+            .GetQueryable()
+            .FirstOrDefaultAsync(u => u.Id == requesterId, cancellationToken);
+
+        await notificationService.NotifyAsync(
+            command.AddresseeId,
+            NotificationType.FriendRequest,
+            "New friend request",
+            $"{requester?.FirstName} {requester?.LastName} sent you a friend request.",
+            friendship.Id,
+            alsoEmail: false,
+            cancellationToken);
 
         return Result.Success(friendship.Id);
     }

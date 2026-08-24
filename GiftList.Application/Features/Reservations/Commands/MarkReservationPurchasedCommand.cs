@@ -6,7 +6,8 @@ public sealed record MarkReservationPurchasedCommand(Guid ReservationId) : IRequ
 
 public sealed class MarkReservationPurchasedCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<MarkReservationPurchasedCommand, Unit>
 {
     public async ValueTask<Result<Unit>> Handle(
@@ -38,6 +39,25 @@ public sealed class MarkReservationPurchasedCommandHandler(
 
         await unitOfWork.Repository<Reservation>().UpdateAsync(reservation, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        if (giftItem is not null)
+        {
+            var listForNotify = await unitOfWork.Repository<GiftListEntity>()
+                .GetQueryable()
+                .FirstOrDefaultAsync(g => g.Id == giftItem.GiftListId, cancellationToken);
+
+            if (listForNotify is not null)
+            {
+                await notificationService.NotifyAsync(
+                    listForNotify.OwnerId,
+                    NotificationType.GiftPurchased,
+                    "A gift was purchased",
+                    $"\"{giftItem.Name}\" from your list was purchased.",
+                    reservation.Id,
+                    alsoEmail: false,
+                    cancellationToken);
+            }
+        }
 
         return Result.Success(Unit.Value);
     }

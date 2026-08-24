@@ -14,7 +14,8 @@ public sealed class ReserveAsUserCommandValidator : AbstractValidator<ReserveAsU
 
 public sealed class ReserveAsUserCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<ReserveAsUserCommand, Guid>
 {
     public async ValueTask<Result<Guid>> Handle(
@@ -42,6 +43,22 @@ public sealed class ReserveAsUserCommandHandler(
         await unitOfWork.Repository<Reservation>().AddAsync(reservation, cancellationToken);
         await unitOfWork.Repository<GiftItem>().UpdateAsync(giftItem, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        var giftListForNotify = await unitOfWork.Repository<GiftListEntity>()
+            .GetQueryable()
+            .FirstOrDefaultAsync(g => g.Id == giftItem.GiftListId, cancellationToken);
+
+        if (giftListForNotify is not null && giftListForNotify.OwnerId != userContext.Id)
+        {
+            await notificationService.NotifyAsync(
+                giftListForNotify.OwnerId,
+                NotificationType.GiftReserved,
+                "A gift was reserved",
+                $"Someone reserved \"{giftItem.Name}\" from your list.",
+                reservation.Id,
+                alsoEmail: false,
+                cancellationToken);
+        }
 
         return Result.Success(reservation.Id);
     }

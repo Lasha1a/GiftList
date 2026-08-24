@@ -4,7 +4,8 @@ public sealed record ShareListToGroupCommand(Guid GiftListId, Guid GroupId) : IR
 
 public sealed class ShareListToGroupCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<ShareListToGroupCommand, Unit>
 {
     public async ValueTask<Result<Unit>> Handle(
@@ -33,6 +34,24 @@ public sealed class ShareListToGroupCommandHandler(
 
         await unitOfWork.Repository<GiftListEntity>().UpdateAsync(giftList, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        var memberIds = await unitOfWork.Repository<GroupMember>()
+            .GetQueryable()
+            .Where(m => m.GroupId == command.GroupId && m.UserId != userContext.Id)
+            .Select(m => m.UserId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var memberId in memberIds)
+        {
+            await notificationService.NotifyAsync(
+                memberId,
+                NotificationType.ListSharedToGroup,
+                "New list in your group",
+                $"A new list \"{giftList.Title}\" was shared in your group.",
+                giftList.Id,
+                alsoEmail: false,
+                cancellationToken);
+        }
 
         return Result.Success(Unit.Value);
     }

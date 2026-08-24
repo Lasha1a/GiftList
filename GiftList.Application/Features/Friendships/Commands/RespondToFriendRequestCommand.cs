@@ -1,5 +1,6 @@
 using GiftList.Domain.Entities.ContextDb.Friendships;
 using GiftList.Domain.Entities.ContextDb.Friendships.Enums;
+using GiftList.Domain.Entities.ContextDb.Users;
 
 namespace GiftList.Application.Features.Friendships.Commands;
 
@@ -9,7 +10,8 @@ public sealed record RespondToFriendRequestCommand(
 
 public sealed class RespondToFriendRequestCommandHandler(
     IUnitOfWork unitOfWork,
-    IUserContext userContext)
+    IUserContext userContext,
+    INotificationService notificationService)
     : IRequestHandler<RespondToFriendRequestCommand, Unit>
 {
     public async ValueTask<Result<Unit>> Handle(
@@ -37,6 +39,22 @@ public sealed class RespondToFriendRequestCommandHandler(
 
         await unitOfWork.Repository<Friendship>().UpdateAsync(friendship, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        
+        if (command.Accept)
+        {
+            var accepter = await unitOfWork.Repository<User>()
+                .GetQueryable()
+                .FirstOrDefaultAsync(u => u.Id == userContext.Id, cancellationToken);
+
+            await notificationService.NotifyAsync(
+                friendship.RequesterId,
+                NotificationType.FriendRequestAccepted,
+                "Friend request accepted",
+                $"{accepter?.FirstName} {accepter?.LastName} accepted your friend request.",
+                friendship.Id,
+                alsoEmail: false,
+                cancellationToken);
+        }
 
         return Result.Success(Unit.Value);
     }

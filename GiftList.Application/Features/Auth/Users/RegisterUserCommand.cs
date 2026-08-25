@@ -5,6 +5,8 @@ using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.OTP;
 using GiftList.Application.Common.Abstractions.Users;
 using GiftList.Domain.Common.Models;
+using GiftList.Domain.Entities.ContextDb.Guests;
+using GiftList.Domain.Entities.ContextDb.Reservations;
 using GiftList.Domain.Entities.ContextDb.Users;
 using GiftList.Domain.Entities.ContextDb.Users.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -68,7 +70,26 @@ public sealed class RegisterUserCommandHandler(
         await unitOfWork.Repository<User>().AddAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // TODO: send email verification link (when email verification is built)
+        var guest = await unitOfWork.Repository<Guest>()
+            .GetQueryable()
+            .FirstOrDefaultAsync(g => g.Phone == command.Phone && g.UserId == null, cancellationToken);
+
+        if (guest is not null)
+        {
+            var guestReservations = await unitOfWork.Repository<Reservation>()
+                .GetQueryable()
+                .Where(r => r.GuestId == guest.Id)
+                .ToListAsync(cancellationToken);
+
+            foreach (var reservation in guestReservations)
+                reservation.ReassignToUser(user.Id, user.Id.ToString(), userContext.IpAddress);
+
+            guest.LinkToUser(user.Id, user.Id.ToString(), userContext.IpAddress);
+
+            await unitOfWork.Repository<Guest>().UpdateAsync(guest, cancellationToken);
+            await unitOfWork.Repository<Reservation>().UpdateRangeAsync(guestReservations, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
 
         return Result.Success(Unit.Value);
     }

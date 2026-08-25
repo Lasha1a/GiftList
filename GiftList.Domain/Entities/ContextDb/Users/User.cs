@@ -21,6 +21,8 @@ public class User : AuditableEntity
     public ExternalAuthProvider ExternalProvider { get; private set; } = ExternalAuthProvider.None;
     public string? ExternalProviderId { get; private set; }
     public bool IsExternalAccount { get; private set; } = false;
+    public bool IsSuspended { get; private set; }
+    public DateTimeOffset? SuspendedAt { get; private set; }
 
     public User() { }
 
@@ -121,6 +123,20 @@ public class User : AuditableEntity
         ExternalProvider = provider;
         ExternalProviderId = providerId;
         IsEmailConfirmed = true; // OAuth proves email ownership
+        SetModificationTracking(modifiedBy, ipAddress);
+    }
+    
+    public void Suspend(string modifiedBy, string? ipAddress)
+    {
+        IsSuspended = true;
+        SuspendedAt = DateTimeOffset.UtcNow;
+        SetModificationTracking(modifiedBy, ipAddress);
+    }
+
+    public void Reactivate(string modifiedBy, string? ipAddress)
+    {
+        IsSuspended = false;
+        SuspendedAt = null;
         SetModificationTracking(modifiedBy, ipAddress);
     }
 }

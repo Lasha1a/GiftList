@@ -43,6 +43,9 @@ public sealed class LoginUserCommandHandler(
 
         if (!passwordService.VerifyPassword(command.Password, user.PasswordHash, Convert.FromHexString(user.PasswordSalt)))
             return Result.Failure<LoginUserResponse>("Invalid email or password.", "Unauthorized");
+        
+        if (user.IsSuspended)
+            return Result.Failure<LoginUserResponse>("Your account has been suspended.", "Forbidden");
 
         // email-verification gate — uncomment when email verification is built:
         // if (!user.IsEmailConfirmed)

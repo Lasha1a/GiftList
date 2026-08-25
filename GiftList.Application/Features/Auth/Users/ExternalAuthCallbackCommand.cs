@@ -1,13 +1,7 @@
-using FluentValidation;
-using GiftList.Application.Common.Abstractions.Mediators;
-using GiftList.Application.Common.Abstractions.Repositories;
 using GiftList.Application.Common.Abstractions.Services.Auth;
-using GiftList.Application.Common.Abstractions.Users.Enums;
 using GiftList.Application.Common.Managers;
-using GiftList.Domain.Common.Models;
 using GiftList.Domain.Entities.ContextDb.Users;
 using GiftList.Domain.Entities.ContextDb.Users.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace GiftList.Application.Features.Auth.Users;
 
@@ -73,9 +67,15 @@ public sealed class ExternalAuthCallbackCommandHandler(
             user.SetCreationTracking("oauth", null);
             await unitOfWork.Repository<User>().AddAsync(user, cancellationToken);
         }
-        else if (user.ExternalProviderId != userInfo.ProviderId)
+        else
         {
-            user.LinkExternalProvider(authState.Provider, userInfo.ProviderId, "oauth", null);
+            // existing account — block if suspended
+            if (user.IsSuspended)
+                return Result.Failure<ExternalAuthCallbackResponse>("Your account has been suspended.", "Forbidden");
+
+            if (user.ExternalProviderId != userInfo.ProviderId)
+                user.LinkExternalProvider(authState.Provider, userInfo.ProviderId, "oauth", null);
+
             await unitOfWork.Repository<User>().UpdateAsync(user, cancellationToken);
         }
 

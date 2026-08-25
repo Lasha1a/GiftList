@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using GiftList.Application.Common.Abstractions.Services.Audit;
 using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.Email;
 using GiftList.Application.Common.Abstractions.Services.Notifications;
@@ -9,6 +10,7 @@ using GiftList.Application.Common.Managers;
 using GiftList.Domain.Common.Options;
 using GiftList.Infrastructure.Contexts;
 using GiftList.Infrastructure.Managers;
+using GiftList.Infrastructure.Services.Audit;
 using GiftList.Infrastructure.Services.Auth;
 using GiftList.Infrastructure.Services.Email;
 using GiftList.Infrastructure.Services.Notifications;
@@ -69,6 +71,7 @@ public static class DependencyInjection
         //services.AddScoped<IEmailService, LoggingEmailSender>();
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAuditService, AuditService>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
         // services.AddScoped<IS3StorageService, S3StorageService>();
     }

@@ -1,6 +1,7 @@
 using GiftList.Api.Controllers.Base;
 using GiftList.Application.Common.Abstractions.Mediators;
 using GiftList.Application.Features.Auth.Vendors;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GiftList.Api.Controllers;
@@ -23,4 +24,13 @@ public sealed class VendorAuthController(IMediator mediator) : BaseController(me
     [HttpPost("vendors/{vendorId}/approve")]
     public async Task<IResult> ApproveVendor(Guid vendorId, CancellationToken ct)
         => await SendAsync(new ApproveVendorCommand(vendorId), ct);
+    
+    [HttpPost("refresh")]
+    public async Task<IResult> Refresh([FromBody] RefreshVendorTokenCommand command, CancellationToken ct)
+        => await SendAsync(command, ct);
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IResult> Logout(CancellationToken ct)
+        => await SendAsync(new LogoutVendorCommand(), ct);
 }

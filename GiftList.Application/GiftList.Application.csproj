@@ -19,6 +19,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Features\AdminFeatures\Suspend\Dtos\" />
+      <Folder Include="Features\AdminFeatures\Suspend\Queries\" />
       <Folder Include="Features\Friendships\Dtos\" />
       <Folder Include="Features\Groups\Dtos\" />
     </ItemGroup>

@@ -1,5 +1,6 @@
 using GiftList.Api.Controllers.Base;
 using GiftList.Application.Common.Abstractions.Mediators;
+using GiftList.Application.Features.AdminFeatures.Analytics.Queries;
 using GiftList.Application.Features.AdminFeatures.Managment.Queries;
 using GiftList.Application.Features.AdminFeatures.Reservations.Queries;
 using GiftList.Application.Features.AdminFeatures.Suspend.Commands;
@@ -41,4 +42,16 @@ public sealed class AdminController(IMediator mediator) : BaseController(mediato
     [HttpGet("reservations/flagged")]
     public async Task<IResult> GetFlaggedReservations(CancellationToken ct)
         => await SendAsync(new GetFlaggedReservationsQuery(), ct);
+    
+    [HttpGet("analytics/dashboard")]
+    public async Task<IResult> Dashboard(CancellationToken ct)
+        => await SendAsync(new GetDashboardStatsQuery(), ct);
+
+    [HttpGet("analytics/category-performance")]
+    public async Task<IResult> CategoryPerformance(CancellationToken ct)
+        => await SendAsync(new GetCategoryPerformanceQuery(), ct);
+
+    [HttpGet("analytics/inactive-lists")]
+    public async Task<IResult> InactiveLists([FromQuery] int inactiveDays, CancellationToken ct)
+        => await SendAsync(new GetInactiveListsQuery(inactiveDays == 0 ? 30 : inactiveDays), ct);
 }

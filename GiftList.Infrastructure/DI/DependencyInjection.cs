@@ -1,10 +1,12 @@
 using System.Security.Cryptography;
+using Amazon.S3;
 using GiftList.Application.Common.Abstractions.Services.Audit;
 using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.Email;
 using GiftList.Application.Common.Abstractions.Services.Notifications;
 using GiftList.Application.Common.Abstractions.Services.OTP;
 using GiftList.Application.Common.Abstractions.Services.Sms;
+using GiftList.Application.Common.Abstractions.Services.Storage;
 using GiftList.Application.Common.Abstractions.Users;
 using GiftList.Application.Common.Managers;
 using GiftList.Domain.Common.Options;
@@ -16,10 +18,12 @@ using GiftList.Infrastructure.Services.Email;
 using GiftList.Infrastructure.Services.Notifications;
 using GiftList.Infrastructure.Services.OTP;
 using GiftList.Infrastructure.Services.Sms;
+using GiftList.Infrastructure.Services.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 
@@ -46,7 +50,7 @@ public static class DependencyInjection
          services.AddSingleton(jwtOptions);
         // services.Configure<EncryptionOptions>(configuration.GetSection(nameof(EncryptionOptions)));
          services.Configure<ExternalAuthOptions>(configuration.GetSection(nameof(ExternalAuthOptions)));
-        // services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
+         services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
          var emailOptions = configuration.GetSection(EmailOptions.SectionName).Get<EmailOptions>() ?? new EmailOptions();
          services.AddSingleton(emailOptions);
          var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
@@ -57,6 +61,15 @@ public static class DependencyInjection
     {
         services.TryAddSingleton<IPasswordService, PasswordService>();
         services.TryAddSingleton<IJwtTokenService, JwtTokenService>();
+        
+        services.AddSingleton<IAmazonS3>(sp =>
+        {
+            var opts = sp.GetRequiredService<IOptions<S3Options>>().Value;
+            return new AmazonS3Client(
+                opts.AccessKey,
+                opts.SecretKey,
+                Amazon.RegionEndpoint.GetBySystemName(opts.Region));
+        });
     }
 
     private static void AddScopedServices(this IServiceCollection services)
@@ -72,8 +85,8 @@ public static class DependencyInjection
         services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IAuditService, AuditService>();
+        services.AddScoped<IS3StorageService, S3StorageService>();
         // services.AddScoped<IEmailService, SmtpEmailService>();
-        // services.AddScoped<IS3StorageService, S3StorageService>();
     }
     
     private static void AddRedisConnection(this IServiceCollection services, IConfiguration configuration)

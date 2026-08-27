@@ -1,5 +1,6 @@
 using GiftList.Domain.Entities.ContextDb.Friendships;
 using GiftList.Domain.Entities.ContextDb.Notifications;
+using GiftList.Domain.Entities.ContextDb.StoredFiles;
 
 namespace GiftList.Persistence.DataBases.Context;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
@@ -32,6 +33,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     
     //notifications
     public DbSet<Notification> Notifications => Set<Notification>();
+    
+    //storage
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

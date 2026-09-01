@@ -9,4 +9,6 @@ public interface IS3StorageService
 
     string GetPresignedUploadUrl(string key, string contentType, TimeSpan? ttl = null);
     string GetPresignedDownloadUrl(string key, TimeSpan? ttl = null);
+    
+    string GetPublicUrl(string key);
 }

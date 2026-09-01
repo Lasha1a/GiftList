@@ -12,8 +12,8 @@ public sealed record RequestFileUploadCommand(
 
 public sealed record RequestFileUploadResponse(
     Guid FileId,
-    string UploadUrl,
-    string StorageKey);
+    string UploadUrl,      // presigned PUT — client uploads here
+    string PublicUrl);     // permanent public URL — client stores this as ImageUrl
 
 public sealed class RequestFileUploadCommandValidator : AbstractValidator<RequestFileUploadCommand>
 {
@@ -59,10 +59,11 @@ public sealed class RequestFileUploadCommandHandler(
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var uploadUrl = s3StorageService.GetPresignedUploadUrl(storageKey, command.MimeType);
+        var publicUrl = s3StorageService.GetPublicUrl(storageKey);
 
         return Result.Success(new RequestFileUploadResponse(
             storedFile.Id,
             uploadUrl,
-            storageKey));
+            publicUrl));
     }
 }

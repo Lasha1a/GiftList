@@ -72,4 +72,7 @@ public sealed class S3StorageService(
             Verb = HttpVerb.GET,
             Expires = DateTime.UtcNow.Add(ttl ?? s3Options.Value.DefaultDownloadUrlTtl)
         });
+    
+    public string GetPublicUrl(string key)
+        => $"https://{Bucket}.s3.{s3Options.Value.Region}.amazonaws.com/{key}";
 }

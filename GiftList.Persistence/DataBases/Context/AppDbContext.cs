@@ -1,3 +1,4 @@
+using GiftList.Domain.Entities.ContextDb.AICatalog;
 using GiftList.Domain.Entities.ContextDb.Friendships;
 using GiftList.Domain.Entities.ContextDb.Notifications;
 using GiftList.Domain.Entities.ContextDb.StoredFiles;
@@ -36,6 +37,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     
     //storage
     public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+    
+    //Ai Catalog
+    public DbSet<ScrapedStore> ScrapedStores => Set<ScrapedStore>();
+    public DbSet<ScrapedProduct> ScrapedProducts => Set<ScrapedProduct>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

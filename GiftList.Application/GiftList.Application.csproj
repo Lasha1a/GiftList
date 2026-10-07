@@ -21,6 +21,8 @@
     <ItemGroup>
       <Folder Include="Features\AdminFeatures\Suspend\Dtos\" />
       <Folder Include="Features\AdminFeatures\Suspend\Queries\" />
+      <Folder Include="Features\AiCatalog\Commands\" />
+      <Folder Include="Features\AiCatalog\Queries\" />
       <Folder Include="Features\Files\Queries\" />
       <Folder Include="Features\Friendships\Dtos\" />
       <Folder Include="Features\Groups\Dtos\" />

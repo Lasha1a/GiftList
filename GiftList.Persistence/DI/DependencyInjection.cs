@@ -1,3 +1,4 @@
+using GiftList.Application.Common.Abstractions.AICatalog;
 using GiftList.Application.Common.Abstractions.Repositories;
 using GiftList.Application.Common.Abstractions.Seeders;
 using GiftList.Persistence.DataBases.Context;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         
         services.AddScoped<IStaffSeedService, StaffSeedService>();
         services.AddScoped<CategorySeedService>();
+        services.AddScoped<IAiCatalogReader, AiCatalogReader>();
         
         return services;
     }

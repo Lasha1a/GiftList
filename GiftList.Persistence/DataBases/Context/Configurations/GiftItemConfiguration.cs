@@ -9,6 +9,12 @@ public class GiftItemConfiguration : AuditableEntityTypeConfiguration<GiftItem>
     {
         base.Configure(builder);
         builder.ToTable(nameof(GiftItem));
+        
+        builder.Property<uint>("xmin")
+            .HasColumnName("xmin")
+            .HasColumnType("xid")
+            .ValueGeneratedOnAddOrUpdate()
+            .IsConcurrencyToken();
 
         builder.Property(g => g.GiftListId).IsRequired();
         builder.Property(g => g.ProductId);

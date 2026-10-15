@@ -61,8 +61,16 @@ public sealed class ReserveAsGuestCommandHandler(
         await unitOfWork.Repository<Guest>().UpdateAsync(guest, cancellationToken);
         await unitOfWork.Repository<Reservation>().AddAsync(reservation, cancellationToken);
         await unitOfWork.Repository<GiftItem>().UpdateAsync(giftItem, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Failure<Guid>("This gift was just reserved by someone else.", "Conflict");
+        }
+
         var giftListForNotify = await unitOfWork.Repository<GiftListEntity>()
             .GetQueryable()
             .FirstOrDefaultAsync(g => g.Id == giftItem.GiftListId, cancellationToken);

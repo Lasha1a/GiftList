@@ -1,4 +1,5 @@
 using GiftList.Domain.Entities.ContextDb.Reservations;
+using GiftList.Domain.Entities.ContextDb.Reservations.Enums;
 
 namespace GiftList.Application.Features.Reservations.Commands;
 
@@ -19,6 +20,12 @@ public sealed class CancelReservationCommandHandler(
 
         if (reservation is null)
             return Result.Failure<Unit>("Reservation not found.", "NotFound");
+
+        if (userContext.Type != IdentityType.User || reservation.UserId != userContext.Id)
+            return Result.Failure<Unit>("You can only cancel your own reservations.", "Forbidden");
+
+        if (reservation.Status != ReservationStatus.Reserved)
+            return Result.Failure<Unit>("Only active reservations can be cancelled.", "Conflict");
 
         var actor = userContext.Type == IdentityType.User
             ? userContext.Id.ToString()

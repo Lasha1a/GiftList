@@ -1,10 +1,12 @@
 using GiftList.Api.Controllers.Base;
 using GiftList.Application.Common.Abstractions.Mediators;
 using GiftList.Application.Features.Auth.Users;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GiftList.Api.Controllers;
 
+[AllowAnonymous]
 [Route("api/user/auth")]
 public sealed class UserAuthController(IMediator mediator) : BaseController(mediator)
 {

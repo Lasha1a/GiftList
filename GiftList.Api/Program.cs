@@ -95,7 +95,7 @@ try
         job => job.ExecuteAsync(CancellationToken.None),
         Cron.Daily(8));
 
-    app.MapGet("/health", () => "OK");
+    app.MapGet("/health", () => "OK").AllowAnonymous();
     app.Run();
 }
 catch (Exception ex)

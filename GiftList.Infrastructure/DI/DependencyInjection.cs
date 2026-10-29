@@ -20,6 +20,7 @@ using GiftList.Infrastructure.Services.OTP;
 using GiftList.Infrastructure.Services.Sms;
 using GiftList.Infrastructure.Services.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -40,7 +41,13 @@ public static class DependencyInjection
         services.AddDataProtection();
         services.AddHttpClient("Google");
         services.AddAsymmetricAuthentication(configuration);
-        services.AddAuthorization();
+        // Every endpoint requires a logged-in caller unless it is explicitly marked [AllowAnonymous]
+        services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+        });
         return services;
     }
 

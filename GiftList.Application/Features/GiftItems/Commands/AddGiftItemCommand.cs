@@ -1,4 +1,6 @@
+using GiftList.Domain.Entities.ContextDb.Products.Enums;
 using GiftList.Domain.Entities.ContextDb.Vendors;
+using GiftList.Domain.Entities.ContextDb.Vendors.Enums;
 
 namespace GiftList.Application.Features.GiftItems.Commands;
 
@@ -55,6 +57,10 @@ public sealed class AddGiftItemCommandHandler(
             var vendor = await unitOfWork.Repository<Vendor>()
                 .GetQueryable()
                 .FirstOrDefaultAsync(v => v.Id == product.VendorId, cancellationToken);
+
+            // Same visibility rule as the public catalog: published product from an active vendor
+            if (product.Status != ProductStatus.Published || vendor?.Status != VendorStatus.Active)
+                return Result.Failure<Guid>("Referenced product not found.", "NotFound");
 
             vendorName = vendor?.DisplayName;
         }

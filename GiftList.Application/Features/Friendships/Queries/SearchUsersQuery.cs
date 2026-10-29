@@ -7,11 +7,11 @@ public sealed class SearchUsersQuery : GridQueryBase, IRequest<GridResponse<User
     public string? Search { get; init; }
 }
 
+// Email is intentionally not returned — searching must not expose other users' contact details
 public sealed record UserSearchResponse(
     Guid Id,
     string FirstName,
-    string LastName,
-    string? Email);
+    string LastName);
 
 public sealed class SearchUsersQueryHandler(
     IUnitOfWork unitOfWork,
@@ -58,8 +58,7 @@ public sealed class SearchUsersQueryHandler(
             .Select(u => new UserSearchResponse(
                 u.Id,
                 u.FirstName,
-                u.LastName,
-                u.Email))
+                u.LastName))
             .ToListAsync(cancellationToken);
 
         return Result.Success(new GridResponse<UserSearchResponse>

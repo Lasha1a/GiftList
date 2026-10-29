@@ -1,4 +1,5 @@
 using GiftList.Application.Common.Abstractions.Services.Audit;
+using GiftList.Application.Common.Managers;
 using GiftList.Domain.Entities.ContextDb.AuditLogs.Enums;
 using GiftList.Domain.Entities.ContextDb.Vendors;
 
@@ -9,7 +10,8 @@ public sealed record SuspendVendorCommand(Guid VendorId) : IRequest<Unit>;
 public sealed class SuspendVendorCommandHandler(
     IUnitOfWork unitOfWork,
     IUserContext userContext,
-    IAuditService auditService)
+    IAuditService auditService,
+    IRedisManager redisManager)
     : IRequestHandler<SuspendVendorCommand, Unit>
 {
     public async ValueTask<Result<Unit>> Handle(
@@ -30,6 +32,9 @@ public sealed class SuspendVendorCommandHandler(
 
         await unitOfWork.Repository<Vendor>().UpdateAsync(vendor, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Kill the refresh token so the vendor can't mint new access tokens after suspension
+        await redisManager.InvalidateRefreshTokenAsync(vendor.Id, "vendor", cancellationToken);
 
         await auditService.LogAsync(
             AuditLogEntityType.PartnerStore,

@@ -1,5 +1,7 @@
 using GiftList.Application.Features.Categories.Dtos;
 using GiftList.Domain.Entities.ContextDb.Products.Enums;
+using GiftList.Domain.Entities.ContextDb.Vendors;
+using GiftList.Domain.Entities.ContextDb.Vendors.Enums;
 
 namespace GiftList.Application.Features.Categories.Queries;
 
@@ -23,6 +25,9 @@ public sealed class GetCategoryByIdQueryHandler(
         var products = await unitOfWork.Repository<Product>()
             .GetQueryable()
             .Where(p => p.Status == ProductStatus.Published)
+            .Where(p => unitOfWork.Repository<Vendor>()
+                .GetQueryable()
+                .Any(v => v.Id == p.VendorId && v.Status == VendorStatus.Active))
             .Where(p => unitOfWork.Repository<ProductCategory>()
                 .GetQueryable()
                 .Where(pc => pc.CategoryId == query.CategoryId)

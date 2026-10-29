@@ -38,7 +38,8 @@ public sealed class LoginUserCommandHandler(
             .GetQueryable()
             .FirstOrDefaultAsync(u => u.Email == command.Email, cancellationToken);
 
-        if (user is null)
+        // Google-only accounts (or ones whose password was removed on Google link) have no password
+        if (user is null || string.IsNullOrEmpty(user.PasswordHash))
             return Result.Failure<LoginUserResponse>("Invalid email or password.", "Unauthorized");
 
         if (!passwordService.VerifyPassword(command.Password, user.PasswordHash, Convert.FromHexString(user.PasswordSalt)))

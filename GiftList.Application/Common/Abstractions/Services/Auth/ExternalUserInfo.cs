@@ -4,4 +4,5 @@ public sealed record ExternalUserInfo(
     string ProviderId,
     string Email,
     string FirstName,
-    string LastName);
+    string LastName,
+    bool EmailVerified);

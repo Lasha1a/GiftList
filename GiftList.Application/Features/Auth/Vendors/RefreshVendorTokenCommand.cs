@@ -1,6 +1,7 @@
 using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Managers;
 using GiftList.Domain.Entities.ContextDb.Vendors;
+using GiftList.Domain.Entities.ContextDb.Vendors.Enums;
 
 namespace GiftList.Application.Features.Auth.Vendors;
 
@@ -41,6 +42,12 @@ public sealed class RefreshVendorTokenCommandHandler(
 
         if (vendor is null)
             return Result.Failure<RefreshVendorTokenResponse>("Invalid or expired refresh token.", "Unauthorized");
+
+        if (vendor.Status != VendorStatus.Active)
+        {
+            await redisManager.InvalidateRefreshTokenAsync(vendor.Id, "vendor", cancellationToken);
+            return Result.Failure<RefreshVendorTokenResponse>("Your account is not active.", "Forbidden");
+        }
 
         var accessToken = jwtTokenService.GenerateToken(vendor.Id, vendor.Email, vendor.Status.ToString(), IdentityType.Vendor);
         var refreshToken = jwtTokenService.GenerateRefreshToken();

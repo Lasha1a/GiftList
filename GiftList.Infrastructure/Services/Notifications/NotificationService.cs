@@ -1,3 +1,4 @@
+using System.Net;
 using GiftList.Application.Common.Abstractions.Repositories;
 using GiftList.Application.Common.Abstractions.Services.Email;
 using GiftList.Application.Common.Abstractions.Services.Notifications;
@@ -34,8 +35,9 @@ public sealed class NotificationService(
                 .GetQueryable()
                 .FirstOrDefaultAsync(u => u.Id == recipientUserId, cancellationToken);
 
+            // message is plain text built from user input (list titles, names) — encode before it lands in an HTML body
             if (user?.Email is not null)
-                await emailService.SendAsync(user.Email, title, message, cancellationToken);
+                await emailService.SendAsync(user.Email, title, WebUtility.HtmlEncode(message), cancellationToken);
         }
     }
 }

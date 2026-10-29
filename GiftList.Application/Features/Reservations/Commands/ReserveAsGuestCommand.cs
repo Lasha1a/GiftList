@@ -81,7 +81,8 @@ public sealed class ReserveAsGuestCommandHandler(
                 giftListForNotify.OwnerId,
                 NotificationType.GiftReserved,
                 "A gift was reserved",
-                $"{guest.FirstName} {guest.LastName} reserved \"{giftItem.Name}\" from your list.",
+                // Same wording as user reservations — the reserver's identity stays a surprise
+                $"Someone reserved \"{giftItem.Name}\" from your list.",
                 reservation.Id,
                 alsoEmail: false,
                 cancellationToken);

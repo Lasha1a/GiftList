@@ -70,26 +70,10 @@ public sealed class RegisterUserCommandHandler(
         await unitOfWork.Repository<User>().AddAsync(user, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var guest = await unitOfWork.Repository<Guest>()
-            .GetQueryable()
-            .FirstOrDefaultAsync(g => g.Phone == command.Phone && g.UserId == null, cancellationToken);
-
-        if (guest is not null)
-        {
-            var guestReservations = await unitOfWork.Repository<Reservation>()
-                .GetQueryable()
-                .Where(r => r.GuestId == guest.Id)
-                .ToListAsync(cancellationToken);
-
-            foreach (var reservation in guestReservations)
-                reservation.ReassignToUser(user.Id, user.Id.ToString(), userContext.IpAddress);
-
-            guest.LinkToUser(user.Id, user.Id.ToString(), userContext.IpAddress);
-
-            await unitOfWork.Repository<Guest>().UpdateAsync(guest, cancellationToken);
-            await unitOfWork.Repository<Reservation>().UpdateRangeAsync(guestReservations, cancellationToken);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
-        }
+        // Guest reservations are NOT merged here: the phone number is unverified, so anyone could
+        // register with someone else's number and take over their reservations.
+        // TODO: once real SMS OTP exists, add a "verify phone" step that calls
+        // Reservation.ReassignToUser + Guest.LinkToUser after a correct code.
 
         return Result.Success(Unit.Value);
     }

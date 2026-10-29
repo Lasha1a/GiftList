@@ -79,7 +79,8 @@ public sealed class GoogleAuthService : IGoogleAuthService
         return new ExternalUserInfo(
             userResult.Sub, userResult.Email,
             userResult.GivenName ?? string.Empty,
-            userResult.FamilyName ?? string.Empty);
+            userResult.FamilyName ?? string.Empty,
+            userResult.EmailVerified == true);
     }
 
     private sealed record GoogleTokenResponse(
@@ -88,6 +89,7 @@ public sealed class GoogleAuthService : IGoogleAuthService
     private sealed record GoogleUserInfoResponse(
         [property: JsonPropertyName("sub")] string? Sub,
         [property: JsonPropertyName("email")] string? Email,
+        [property: JsonPropertyName("email_verified")] bool? EmailVerified,
         [property: JsonPropertyName("given_name")] string? GivenName,
         [property: JsonPropertyName("family_name")] string? FamilyName);
 }

@@ -97,6 +97,16 @@ public class User : AuditableEntity
         SetModificationTracking(modifiedBy, ipAddress);
     }
 
+    // Used when an OAuth login proves email ownership on an account whose password was set by an unverified registrant
+    public void RemovePassword(string modifiedBy, string? ipAddress)
+    {
+        PasswordHash = string.Empty;
+        PasswordSalt = string.Empty;
+        LastPasswordChangedAt = DateTimeOffset.UtcNow;
+
+        SetModificationTracking(modifiedBy, ipAddress);
+    }
+
     public void SetEmailConfirmed()
     {
         IsEmailConfirmed = true;

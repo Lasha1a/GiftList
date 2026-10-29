@@ -1,6 +1,7 @@
 using GiftList.Application.Features.Products.Dtos;
 using GiftList.Domain.Entities.ContextDb.Products.Enums;
 using GiftList.Domain.Entities.ContextDb.Vendors;
+using GiftList.Domain.Entities.ContextDb.Vendors.Enums;
 
 namespace GiftList.Application.Features.Products.Queries;
 
@@ -21,6 +22,9 @@ public sealed class BrowseProductsQueryHandler(
         var productsQuery = unitOfWork.Repository<Product>()
             .GetQueryable()
             .Where(p => p.Status == ProductStatus.Published)
+            .Where(p => unitOfWork.Repository<Vendor>()
+                .GetQueryable()
+                .Any(v => v.Id == p.VendorId && v.Status == VendorStatus.Active))
             .Where(p => query.Search == null || p.Name.Contains(query.Search));
 
         if (query.CategoryId is not null)

@@ -47,6 +47,10 @@ public sealed class ExternalAuthCallbackCommandHandler(
         if (userInfo is null)
             return Result.Failure<ExternalAuthCallbackResponse>("Failed to retrieve user info from provider.", "Unauthorized");
 
+        // We match and link accounts by email, so the provider must vouch for it
+        if (!userInfo.EmailVerified)
+            return Result.Failure<ExternalAuthCallbackResponse>("Your Google account email is not verified.", "Forbidden");
+
         var user = await unitOfWork.Repository<User>()
             .GetQueryable()
             .FirstOrDefaultAsync(u =>
@@ -74,7 +78,16 @@ public sealed class ExternalAuthCallbackCommandHandler(
                 return Result.Failure<ExternalAuthCallbackResponse>("Your account has been suspended.", "Forbidden");
 
             if (user.ExternalProviderId != userInfo.ProviderId)
+            {
+                // Pre-account takeover guard: a password account with an unverified email may have been
+                // registered by someone else using this email. Google just proved who owns it, so drop
+                // that password. Their refresh token is replaced below (one per user), and access tokens
+                // expire within minutes.
+                if (!user.IsEmailConfirmed && !string.IsNullOrEmpty(user.PasswordHash))
+                    user.RemovePassword("oauth", null);
+
                 user.LinkExternalProvider(authState.Provider, userInfo.ProviderId, "oauth", null);
+            }
 
             await unitOfWork.Repository<User>().UpdateAsync(user, cancellationToken);
         }

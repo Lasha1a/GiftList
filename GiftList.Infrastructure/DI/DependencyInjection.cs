@@ -5,6 +5,7 @@ using GiftList.Application.Common.Abstractions.Services.Auth;
 using GiftList.Application.Common.Abstractions.Services.Email;
 using GiftList.Application.Common.Abstractions.Services.Notifications;
 using GiftList.Application.Common.Abstractions.Services.OTP;
+using GiftList.Application.Common.Abstractions.Services.Recommendations;
 using GiftList.Application.Common.Abstractions.Services.Sms;
 using GiftList.Application.Common.Abstractions.Services.Storage;
 using GiftList.Application.Common.Abstractions.Users;
@@ -16,6 +17,7 @@ using GiftList.Infrastructure.Services.Audit;
 using GiftList.Infrastructure.Services.Auth;
 using GiftList.Infrastructure.Services.Email;
 using GiftList.Infrastructure.Services.Notifications;
+using GiftList.Infrastructure.Services.Recommendations;
 using GiftList.Infrastructure.Services.OTP;
 using GiftList.Infrastructure.Services.Sms;
 using GiftList.Infrastructure.Services.Storage;
@@ -40,6 +42,7 @@ public static class DependencyInjection
         services.AddRedisConnection(configuration);
         services.AddDataProtection();
         services.AddHttpClient("Google");
+        services.AddMlRecommendationClient();
         services.AddAsymmetricAuthentication(configuration);
         // Every endpoint requires a logged-in caller unless it is explicitly marked [AllowAnonymous]
         services.AddAuthorization(options =>
@@ -62,6 +65,24 @@ public static class DependencyInjection
          services.AddSingleton(emailOptions);
          var redisOptions = configuration.GetSection("Redis").Get<RedisOptions>()!;
          services.AddSingleton(redisOptions);
+         services.Configure<MlServiceOptions>(configuration.GetSection(MlServiceOptions.SectionName));
+    }
+
+    private static void AddMlRecommendationClient(this IServiceCollection services)
+    {
+        services.AddHttpClient<IRecommendationService, MlRecommendationService>((sp, client) =>
+        {
+            var opts = sp.GetRequiredService<IOptions<MlServiceOptions>>().Value;
+
+            // Left unset when not configured; MlRecommendationService then fails fast with 503
+            if (Uri.TryCreate(opts.BaseUrl.TrimEnd('/') + "/", UriKind.Absolute, out var baseUri))
+                client.BaseAddress = baseUri;
+
+            if (!string.IsNullOrWhiteSpace(opts.ApiKey))
+                client.DefaultRequestHeaders.Add("X-API-Key", opts.ApiKey);
+
+            client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds > 0 ? opts.TimeoutSeconds : 30);
+        });
     }
 
     private static void AddSingletonServices(this IServiceCollection services)

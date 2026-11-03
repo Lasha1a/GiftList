@@ -49,6 +49,7 @@ public abstract class BaseController(IMediator mediator) : ControllerBase
                 "PreconditionFailed" => StatusCodes.Status412PreconditionFailed,
                 "TooManyRequests" => StatusCodes.Status429TooManyRequests,
                 "PaymentRequired" => StatusCodes.Status402PaymentRequired,
+                "ServiceUnavailable" => StatusCodes.Status503ServiceUnavailable,
                 _ => StatusCodes.Status400BadRequest
             };
 

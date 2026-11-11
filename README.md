@@ -1,6 +1,18 @@
 # Backend
 
+## Configuration
 
+Settings come from different places depending on where the API runs:
+
+| Where | Settings come from |
+|---|---|
+| Local machine | `appsettings.json` + `GiftList.Api/appsettings.Development.json` (git-ignored, holds local secrets) |
+| Test / production | `appsettings.json` + GitLab CI/CD variables (Settings → CI/CD → Variables) |
+
+- `appsettings.json` holds **non-secret defaults only** (JWT issuer/audience/lifetimes, sender email, S3 bucket, ...). Never put keys or passwords in it.
+- Secrets and per-environment values are GitLab CI/CD variables named `APP_<Section>__<Key>` (double underscore), e.g. `APP_JwtOptions__PrivateKey`, `APP_MlService__ApiKey`, `APP_S3__ServiceUrl`. Mark secrets as **Masked**.
+- CI/CD variables are only read when the app starts: **redeploy after adding or changing one** (Build → Pipelines → Run pipeline on `test`).
+- JWT keys are a matching RSA pair, each base64 DER on one line (`PrivateKey` = PKCS#8, `PublicKey` = SubjectPublicKeyInfo), without `-----BEGIN-----` lines.
 
 ## Getting started
 

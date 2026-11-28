@@ -9,6 +9,12 @@ public class GiftItemConfiguration : AuditableEntityTypeConfiguration<GiftItem>
     {
         base.Configure(builder);
         builder.ToTable(nameof(GiftItem));
+        
+        builder.Property<uint>("xmin")
+            .HasColumnName("xmin")
+            .HasColumnType("xid")
+            .ValueGeneratedOnAddOrUpdate()
+            .IsConcurrencyToken();
 
         builder.Property(g => g.GiftListId).IsRequired();
         builder.Property(g => g.ProductId);
@@ -18,6 +24,8 @@ public class GiftItemConfiguration : AuditableEntityTypeConfiguration<GiftItem>
         builder.Property(g => g.VendorName).HasMaxLength(150);
         builder.Property(g => g.Quantity).IsRequired();
         builder.Property(g => g.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(g => g.ProductUrl).HasMaxLength(1000);
+        builder.Property(g => g.IsMostWanted).IsRequired();
 
         builder.HasIndex(g => g.GiftListId);
         builder.HasIndex(g => g.ProductId);

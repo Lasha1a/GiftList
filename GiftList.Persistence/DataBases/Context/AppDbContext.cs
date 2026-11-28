@@ -1,3 +1,8 @@
+using GiftList.Domain.Entities.ContextDb.AICatalog;
+using GiftList.Domain.Entities.ContextDb.Friendships;
+using GiftList.Domain.Entities.ContextDb.Notifications;
+using GiftList.Domain.Entities.ContextDb.StoredFiles;
+
 namespace GiftList.Persistence.DataBases.Context;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
@@ -23,6 +28,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     // Logs
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    
+    //friends
+    public DbSet<Friendship> Friendships => Set<Friendship>();
+    
+    //notifications
+    public DbSet<Notification> Notifications => Set<Notification>();
+    
+    //storage
+    public DbSet<StoredFile> StoredFiles => Set<StoredFile>();
+    
+    //Ai Catalog
+    public DbSet<ScrapedStore> ScrapedStores => Set<ScrapedStore>();
+    public DbSet<ScrapedProduct> ScrapedProducts => Set<ScrapedProduct>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

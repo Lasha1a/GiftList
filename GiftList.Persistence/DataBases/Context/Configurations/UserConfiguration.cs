@@ -20,6 +20,8 @@ public class UserConfiguration : AuditableEntityTypeConfiguration<User>
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
         builder.Property(u => u.ExternalProvider).HasConversion<string>().HasMaxLength(20);
         builder.Property(u => u.ExternalProviderId).HasMaxLength(256);
+        builder.Property(u => u.IsSuspended).IsRequired();
+        builder.Property(u => u.SuspendedAt);
 
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => u.Username).IsUnique();

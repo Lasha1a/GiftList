@@ -1,8 +1,12 @@
 using GiftList.Api.DI;
+using GiftList.Application.Common.Abstractions.Seeders;
 using GiftList.Application.DI;
 using GiftList.Infrastructure.DI;
+using GiftList.Infrastructure.Jobs;
 using GiftList.Persistence.DataBases.Context;
 using GiftList.Persistence.DI;
+using GiftList.Persistence.Services;
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -18,12 +22,6 @@ Log.Logger = new LoggerConfiguration()
         outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss} {Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}")
     .CreateLogger();
 
-/*
-using var rsa = System.Security.Cryptography.RSA.Create(2048);
-Console.WriteLine("PrivateKey: " + Convert.ToBase64String(rsa.ExportPkcs8PrivateKey()));
-Console.WriteLine("PublicKey: " + Convert.ToBase64String(rsa.ExportSubjectPublicKeyInfo()));
-*/
-
 try
 {
     Log.Information("Starting GiftList API");
@@ -35,6 +33,7 @@ try
 
     builder.Services
         .AddApi(builder.Configuration)
+        .AddHangfireJobs(builder.Configuration)
         .AddPersistence(builder.Configuration)
         .AddApplication()
         .AddInfrastructure(builder.Configuration);
@@ -66,7 +65,37 @@ try
         app.Logger.LogInformation("Skipping database migrations (ApplyMigrationsOnStartup is false).");
     }
 
-    app.MapGet("/health", () => "OK");
+    using (var scope = app.Services.CreateScope())
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        try
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<IStaffSeedService>();
+            await seeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while seeding staff.");
+            if (!app.Environment.IsProduction())
+                throw;
+        }
+    }
+
+    using (var scope = app.Services.CreateScope())
+    {
+        var seeder = scope.ServiceProvider.GetRequiredService<CategorySeedService>();
+        await seeder.SeedAsync();
+    }
+
+    // Hangfire dashboard + recurring reminder job
+    app.UseHangfireDashboard("/hangfire");
+
+    RecurringJob.AddOrUpdate<EventReminderJob>(
+        EventReminderJob.RecurringJobId,
+        job => job.ExecuteAsync(CancellationToken.None),
+        Cron.Daily(8));
+
+    app.MapGet("/health", () => "OK").AllowAnonymous();
     app.Run();
 }
 catch (Exception ex)

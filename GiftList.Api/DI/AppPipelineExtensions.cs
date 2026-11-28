@@ -15,16 +15,16 @@ public static class AppPipelineExtensions
 
         if (app.Environment.IsDevelopment())
         {
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
             app.MapScalarApiReference(options =>
             {
                 options.WithTitle("GiftList API").WithTheme(ScalarTheme.Mars);
-            });
+            }).AllowAnonymous();
         }
         else
         {
             app.UseHsts();
-            app.MapOpenApi();
+            app.MapOpenApi().AllowAnonymous();
 
             var productionUrl = app.Configuration.GetSection(nameof(ProductionUrl)).Get<ProductionUrl>();
             var servers = new List<ScalarServer> { new(productionUrl!.Path) };
@@ -34,7 +34,7 @@ public static class AppPipelineExtensions
                 options.Title = "GiftList API";
                 options.Theme = ScalarTheme.Mars;
                 options.Servers = servers;
-            });
+            }).AllowAnonymous();
         }
 
         app.UseAuthentication();

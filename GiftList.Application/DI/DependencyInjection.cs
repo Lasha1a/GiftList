@@ -22,7 +22,6 @@ public static class DependencyInjection
         services.AddScoped<IMediator, Mediator>();
         // services.AddScoped<IAuditEventCollector, AuditEventCollector>();     // defer with AuditBehavior
         // services.AddScoped<IPermissionResolver, PermissionResolver>();       // when you copy permissions
-        // services.AddScoped<IClientContactResolver, ClientContactResolver>(); // drop - PostyLand only
 
         return services;
     }
